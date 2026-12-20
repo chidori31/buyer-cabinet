@@ -14,22 +14,25 @@ function renderOrder() {
   const scenario = demo.selectedIndex
   const stage = Math.min(scenario, 2)
   const paid = scenario === 3
-  const count = order.items.filter(matched).length
-  const amount = order.items.reduce(
-    (sum, item) => sum + (matched(item) ? item.lineTotalKopecks : 0),
-    0,
-  )
+  const priced = order.items.filter(matched)
+  const count = priced.length
+  const amount = priced.reduce((sum, item) => sum + item.lineTotalKopecks, 0)
+  const missing = order.items.find((item) => !matched(item))?.clientName
+  $('#total').innerHTML = stage
+    ? `Итого по счёту за ${count} позиций <strong>${money(amount)}</strong>
+       <a download href="./${order.invoice.filename}">${paid ? 'Скачать исходный счёт (PDF)' : 'Скачать счёт (PDF)'}</a>`
+    : 'Сумму рассчитаем после подбора'
   const titles = [
     'Получили вашу заявку',
     'Подобрали ' + count + ' из ' + order.items.length + ' позиций',
-    'Предложение по 9 позициям готово',
+    `Предложение по ${count} позициям готово`,
   ]
   const notes = [
     'Проверим наличие и цены у поставщиков. От вас пока ничего не требуется.',
-    'В счёте только 9 позиций. Если найдём тройник DN160/110 45°, сумма изменится. Пока ничего делать не нужно.',
+    'Уточняем наличие ещё одного товара. Если найдём его, обновим сумму и счёт. Пока ничего делать не нужно.',
     paid
-      ? 'Не нашли тройник DN160/110 45°. Остальные товары готовим к отгрузке. Оплата получена.'
-      : 'Тройник DN160/110 45° недоступен. Проверьте остальные позиции перед оплатой. В демо платить не нужно.',
+      ? 'Готовим оплаченные товары к отгрузке. Сроки указаны у каждой позиции. От вас ничего не требуется.'
+      : 'Один товар недоступен. Проверьте остальные позиции перед оплатой. В демо платить не нужно.',
   ]
   const payment = paid
     ? 'Оплачено'
@@ -48,14 +51,15 @@ function renderOrder() {
         )
         .join('')}</ol>
       <h2>${titles[stage]}</h2><p>${notes[stage]}</p>
+      ${stage && missing ? `<button id="review">${stage === 1 ? 'Ждёт подбора' : 'Нет в наличии'} · ${missing} ↓</button>` : ''}
     </section>
     <aside>
       <div class="line"><span>${stage ? 'Счёт № ' + order.invoice.number : 'Оплата'}</span><b>${payment}</b></div>
       ${
         stage
-          ? `<strong>${money(amount)}</strong>
+          ? `<strong>${money(amount)} <span>за ${count} позиций</span></strong>
         <a download href="./${order.invoice.filename}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Скачать счёт <span>PDF</span></a>
-        <small>Учебный счёт. Не для оплаты.</small>`
+        <small>${paid ? 'В учебном PDF указан статус на дату выставления. Повторно платить не нужно.' : 'Учебный счёт. Не для оплаты.'}</small>`
           : '<p>Здесь появится PDF, когда поставщики подтвердят цены.</p>'
       }
     </aside>`
@@ -70,6 +74,14 @@ function renderOrder() {
         `<button data-key="${key}">${label} <span>${key === 'all' ? order.items.length : key === 'matched' ? count : order.items.length - count}</span></button>`,
     )
     .join('')
+  if ($('#review'))
+    $('#review').onclick = () => {
+      search.value = ''
+      filter = 'pending'
+      renderRows()
+      $('[data-key=pending]').focus({ preventScroll: true })
+      $('#goods').scrollIntoView()
+    }
   reset()
 }
 
@@ -84,8 +96,8 @@ function row(item) {
     <td><div class="product">${drawing(item.id)}<span>${item.clientName}</span></div></td>
     <td>${
       ready
-        ? `<span class="mobile">Поставщик</span>${item.supplierName}<small>${item.supplierSku}</small>`
-        : `<b class="pending">${pending}</b><small>В сумму не входит</small>`
+        ? `<span class="mobile">Предложение поставщика</span>${item.supplierName}<small>${item.supplierSku}</small>`
+        : `<b class="pending">${pending}</b><small>${demo.selectedIndex ? 'В сумму не входит' : 'Цена ещё не известна'}</small>`
     }</td>
     <td><span class="mobile">Кол-во</span>${item.quantity} ${item.unit}</td>
     <td><span class="mobile">Цена за ед.</span>${ready ? money(item.unitPriceKopecks) : '—'}</td>
@@ -111,9 +123,13 @@ function renderRows() {
       button.setAttribute('aria-pressed', button.dataset.key === filter),
     )
   $('tbody').innerHTML = items.map(row).join('')
-  $('#empty').hidden = Boolean(items.length)
-  $('footer').textContent =
-    'Показано ' + items.length + ' из ' + order.items.length
+  $('#results').hidden = filter === 'all' && !query
+  $('#feedback').textContent = items.length
+    ? `Показано ${items.length} из ${order.items.length}`
+    : 'Нет подходящих позиций.'
+  $('table').hidden = !items.length
+  $('footer').hidden = !$('#results').hidden
+  $('#shown').textContent = 'Всего позиций · ' + order.items.length
 }
 
 function reset() {
@@ -126,6 +142,8 @@ async function start() {
   const response = await fetch('./order.json')
   if (!response.ok) throw Error(response.status)
   order = await response.json()
+  $('h1').textContent = 'Заявка № ' + order.number
+  document.title = $('h1').textContent + ' · Сечение'
   const { name, inn, kpp, address, email } = order.payer
   $('#company span').textContent = name
   $('#company').setAttribute('aria-label', name + ', реквизиты плательщика')
@@ -149,7 +167,7 @@ async function start() {
   search.oninput = renderRows
   $('#reset').onclick = () => {
     reset()
-    search.focus()
+    $('[data-key=all]').focus()
   }
   demo.selectedIndex = 1
   renderOrder()

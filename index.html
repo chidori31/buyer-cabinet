@@ -25,7 +25,7 @@
             <path
               d="M3 21h18M5 21V3h10v18m0-12h5v12M9 7h2m-2 4h2m-2 4h2m-2 4h2"
             /></svg
-          ><span>Плательщик</span
+          ><span>Плательщик</span><small>Реквизиты</small
           ><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m6 9 6 6 6-6" />
           </svg>
@@ -34,9 +34,9 @@
     </header>
     <main class="wrap">
       <div class="title">
-        <h1>Заявка № 853933</h1>
+        <h1>Заявка</h1>
         <label
-          >Демо
+          >Сценарий демо
           <select id="demo" disabled aria-label="Сценарий демонстрации">
             <option>Заявка принята</option>
             <option selected>Подбор товаров</option>
@@ -60,6 +60,10 @@
               aria-label="Поиск по названию или артикулу"
           /></label>
         </div>
+        <div id="results" hidden>
+          <span id="feedback" aria-live="polite"></span>
+          <button id="reset">Показать все позиции</button>
+        </div>
         <table aria-label="Позиции заявки">
           <thead>
             <tr>
@@ -73,11 +77,10 @@
           </thead>
           <tbody></tbody>
         </table>
-        <p id="empty" hidden>
-          По вашему запросу ничего не найдено.
-          <button id="reset">Сбросить фильтры</button>
-        </p>
-        <footer aria-live="polite"></footer>
+        <footer>
+          <span id="shown" aria-live="polite"></span>
+          <div id="total"></div>
+        </footer>
       </section>
     </main>
     <dialog aria-labelledby="payer">
