@@ -5,8 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Заявка № 853933 · Сечение</title>
     <meta name="description" content="Учебная заявка на 10 позиций. Сравните подбор товаров, наличие и сумму счёта в четырёх сценариях." />
-    <link rel="stylesheet" href="style.css?v=csv1" />
-    <script type="module" src="app.js?v=csv1"></script>
+    <link rel="canonical" href="https://chidori31.github.io/buyer-cabinet/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:url" content="https://chidori31.github.io/buyer-cabinet/" />
+    <meta property="og:title" content="Сечение · Кабинет покупателя" />
+    <meta property="og:description" content="Почему в заявке десять товаров, а в счёте девять? Сравните подбор, предложение и оплату в интерактивном демо." />
+    <meta property="og:image" content="https://chidori31.github.io/buyer-cabinet/docs/preview.png" />
+    <meta property="og:image:alt" content="Учебная заявка из десяти позиций. В счёт попали девять на сумму 131 786 ₽." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="style.css?v=share1" />
+    <script type="module" src="app.js?v=share1"></script>
   </head>
   <body>
     <header>
@@ -36,15 +47,22 @@
     <main class="wrap">
       <div class="title">
         <h1>Заявка</h1>
-        <label
-          >Сценарий демо
-          <select id="demo" disabled aria-label="Сценарий демонстрации">
-            <option>Заявка принята</option>
-            <option selected>Подбор товаров</option>
-            <option>Предложение готово</option>
-            <option>Оплата получена</option>
-          </select>
-        </label>
+        <div class="demo-tools">
+          <label>Сценарий демо
+            <select id="demo" disabled aria-label="Сценарий демонстрации">
+              <option>Заявка принята</option>
+              <option selected>Подбор товаров</option>
+              <option>Предложение готово</option>
+              <option>Оплата получена</option>
+            </select>
+          </label>
+          <button type="button" id="share" aria-label="Поделиться сценарием"
+            title="Поделиться сценарием" aria-haspopup="dialog" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7.1L11.8 5m2.2 6a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7.1l1.7-1.6"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <div id="summary" aria-live="polite">Загружаем заявку…</div>
       <section id="goods" hidden>
@@ -94,6 +112,26 @@
         </footer>
       </section>
     </main>
+    <nav class="demo-info wrap" aria-label="О демо">
+      <span>Учебная заявка · Все данные вымышлены</span>
+      <a href="https://github.com/chidori31/buyer-cabinet">Код на GitHub</a>
+      <a href="https://chidori31.github.io/chidori31/ru/">Другие проекты</a>
+    </nav>
+    <dialog id="share-dialog" aria-labelledby="share-title" aria-describedby="share-choice share-privacy">
+      <form method="dialog">
+        <button aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14m0-14L5 19" />
+          </svg>
+        </button>
+      </form>
+      <h2 id="share-title">Ссылка на сценарий</h2>
+      <p id="share-choice"></p>
+      <p id="share-privacy">Ссылка сохраняет сценарий и фильтр. Текст поиска в неё не входит.</p>
+      <a id="example-link" target="_blank" rel="noopener noreferrer"></a>
+      <button id="copy" type="button">Скопировать ссылку</button>
+      <span id="copy-result" role="status"></span>
+    </dialog>
     <dialog aria-labelledby="payer">
       <form method="dialog">
         <button aria-label="Закрыть">

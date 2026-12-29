@@ -1,5 +1,6 @@
 import { drawing } from './parts.js'
 import { positionsCsv } from './csv.js?v=1'
+import { linkForView, viewFromHash } from './share.js?v=1'
 import {
   amountKopecks,
   forScenario,
@@ -10,7 +11,7 @@ import {
 
 const $ = (selector) => document.querySelector(selector)
 const demo = $('#demo')
-const search = $('input')
+const search = $('input[type=search]')
 const rub = new Intl.NumberFormat('ru-RU', { minimumIntegerDigits: 1 })
 const money = (amount) => rub.format(amount / 100) + ' ₽'
 const stages = ['Заявка принята', 'Подбор товаров', 'Предложение готово']
@@ -19,7 +20,7 @@ let positions
 let filter = 'all'
 
 // The final two scenarios have the same offer. Only payment changes.
-function renderOrder() {
+function renderOrder(initialFilter = 'all') {
   const scenario = demo.selectedIndex
   const stage = Math.min(scenario, 2)
   const paid = scenario === 3
@@ -92,7 +93,7 @@ function renderOrder() {
       $('[data-key=pending]').focus({ preventScroll: true })
       $('#goods').scrollIntoView()
     }
-  reset()
+  reset(initialFilter)
 }
 
 function row(item) {
@@ -147,10 +148,41 @@ function renderRows() {
   $('#shown').textContent = 'Всего позиций · ' + order.items.length
 }
 
-function reset() {
+function reset(initialFilter = 'all') {
   search.value = ''
-  filter = 'all'
+  filter = initialFilter
   renderRows()
+}
+
+function restoreView() {
+  const view = viewFromHash(location.hash)
+  demo.selectedIndex = view.scenario
+  renderOrder(view.filter)
+}
+
+function openShare() {
+  const dialog = $('#share-dialog')
+  const link = $('#example-link')
+  const message = $('#copy-result')
+  const choice = demo.selectedOptions[0].textContent
+  const label = $('[aria-pressed=true][data-key]').firstChild.textContent.trim()
+  $('#share-choice').textContent = choice + ' · ' + label
+  link.href = link.textContent = linkForView(location.href, demo.selectedIndex, filter)
+  message.textContent = ''
+  $('#copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(link.href)
+      message.textContent = 'Ссылка скопирована'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(link)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      message.textContent = 'Скопируйте выделенную ссылку вручную.'
+    }
+  }
+  dialog.showModal()
 }
 
 async function start() {
@@ -170,22 +202,23 @@ async function start() {
   })
     .map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`)
     .join('')
-  $('#company').onclick = () => $('dialog').showModal()
+  $('#company').onclick = () => $('dialog[aria-labelledby=payer]').showModal()
   $('#filters').onclick = (event) => {
     const button = event.target.closest('button')
     if (!button) return
     filter = button.dataset.key
     renderRows()
   }
-  demo.onchange = renderOrder
+  demo.onchange = () => renderOrder()
   search.oninput = renderRows
   $('#reset').onclick = () => {
     reset()
     $('[data-key=all]').focus()
   }
-  demo.selectedIndex = 1
-  renderOrder()
-  $('#company').disabled = demo.disabled = $('#goods').hidden = false
+  $('#share').onclick = openShare
+  window.addEventListener('hashchange', restoreView)
+  restoreView()
+  $('#share').disabled = $('#company').disabled = demo.disabled = $('#goods').hidden = false
 }
 
 start().catch((error) => {

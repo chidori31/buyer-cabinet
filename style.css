@@ -122,6 +122,73 @@ svg:not(.logo svg) {
 .title {
   margin: 36px 0 24px;
   gap: 12px;
+  flex-wrap: wrap;
+}
+.demo-tools {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+#share {
+  justify-content: center;
+  flex: none;
+  height: 40px;
+  width: 40px;
+  border: 1px solid #bdbeb7;
+  border-radius: 6px;
+}
+#share:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.demo-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 18px 0 28px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.demo-info span {
+  margin-right: auto;
+}
+.demo-info a,
+#example-link {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+#share-choice {
+  margin: 16px 0 6px;
+  font-weight: 600;
+}
+#share-privacy,
+#copy-result {
+  color: var(--muted);
+  font-size: 14px;
+}
+#example-link {
+  display: block;
+  margin: 18px 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+#copy {
+  justify-content: center;
+  padding: 12px;
+  width: 100%;
+  background: var(--ink);
+  color: white;
+  border-radius: 6px;
+}
+#copy-result {
+  display: block;
+  min-height: 1.5em;
+  margin-top: 8px;
 }
 h1,
 h2,
@@ -636,8 +703,12 @@ dd {
     flex-direction: column;
     margin: 24px 0 16px;
   }
-  .title label {
+  .demo-tools {
     width: 100%;
+  }
+  .title label {
+    min-width: 0;
+    flex: 1;
     flex-wrap: wrap;
     gap: 4px 10px;
   }
