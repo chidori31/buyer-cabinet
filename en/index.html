@@ -20,8 +20,8 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="../style.css?v=lang1" />
-    <script type="module" src="../app.js?v=dialogs"></script>
+    <link rel="stylesheet" href="../style.css?v=sheet1" />
+    <script type="module" src="../app.js?v=sheet1"></script>
   </head>
   <body>
     <header>
@@ -71,6 +71,23 @@
       </div>
       <div id="summary" aria-live="polite">Loading request…</div>
       <section id="goods" hidden>
+        <div class="paper-only">
+          <div class="sheet-heading">
+            <strong><i aria-hidden="true"></i>Sechenie</strong>
+            <span>Fictional order · For demonstration only</span>
+          </div>
+          <div class="sheet-title">
+            <h2>Quote comparison</h2>
+            <div><b id="sheet-order"></b><span id="sheet-stage"></span></div>
+          </div>
+          <div class="sheet-stats">
+            <div>Visible items<strong id="sheet-items"></strong></div>
+            <div>Quoted<strong id="sheet-quoted"></strong></div>
+            <div>Unpriced<strong id="sheet-unquoted"></strong></div>
+            <div>Quoted subtotal<strong id="sheet-sum"></strong></div>
+          </div>
+          <p id="sheet-empty" hidden>No matching items.</p>
+        </div>
         <div class="tools">
           <h2>Order items</h2>
           <div id="filters" role="group" aria-label="Filter items"></div>
@@ -92,6 +109,14 @@
               </svg>
               <span>Download</span> CSV
             </button>
+            <button type="button" id="print-sheet" disabled
+              aria-label="Print visible items"
+              title="Print visible items">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/>
+              </svg>
+              <span>Print</span>
+            </button>
           </div>
         </div>
         <div id="results" hidden>
@@ -111,6 +136,7 @@
           </thead>
           <tbody></tbody>
         </table>
+        <p class="paper-only sheet-note">Only quoted items on this sheet count toward the subtotal. A dash indicates missing details. For review only.</p>
         <footer>
           <span id="shown" aria-live="polite"></span>
           <div id="total"></div>

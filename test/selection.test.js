@@ -6,6 +6,7 @@ import {
   forScenario,
   hasOffer,
   selectItems,
+  selectionTotals,
 } from '../selection.js'
 
 const order = JSON.parse(readFileSync(new URL('../order.json', import.meta.url)))
@@ -62,4 +63,36 @@ test('availability changes independently of payment and preserves kopecks', () =
   assert.equal(amountKopecks(ready), order.totalKopecks)
   const two = [1, 99].map((value) => ({ status: 'matched', lineTotalKopecks: value }))
   assert.equal(amountKopecks(two), 100)
+})
+
+test('the comparison sheet counts and prices only the visible rows', () => {
+  const tees = selectItems(positions, 'all', 'тройник')
+  assert.deepEqual(selectionTotals(tees), { quoted: 1, unquoted: 1, kopecks: 588000 })
+  assert.deepEqual(selectionTotals(positions), {
+    quoted: 9,
+    unquoted: 1,
+    kopecks: order.totalKopecks,
+  })
+  assert.deepEqual(selectionTotals(selectItems(positions, 'matched', 'тройник')), {
+    quoted: 1,
+    unquoted: 0,
+    kopecks: 588000,
+  })
+})
+
+test('an absent price, a zero quote and an empty selection are distinct', () => {
+  assert.deepEqual(selectionTotals([]), { quoted: 0, unquoted: 0, kopecks: null })
+  assert.deepEqual(selectionTotals([{ status: 'matched', lineTotalKopecks: 0 }]), {
+    quoted: 1,
+    unquoted: 0,
+    kopecks: 0,
+  })
+  for (const stage of [0, 1, 2, 3]) {
+    const missing = selectItems(forScenario(order.items, stage), 'pending', '')
+    assert.deepEqual(selectionTotals(missing), {
+      quoted: 0,
+      unquoted: stage === 0 ? 10 : 1,
+      kopecks: null,
+    })
+  }
 })

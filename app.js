@@ -3,12 +3,12 @@ import { positionsCsv } from './csv.js?v=2'
 import { copy, englishStatus, translateItems } from './language.js?v=1'
 import { linkForView, viewFromHash } from './share.js?v=1'
 import {
-  amountKopecks,
   forScenario,
   hasOffer,
   selectItems,
+  selectionTotals,
   statusLabel,
-} from './selection.js?v=1'
+} from './selection.js?v=2'
 
 const $ = (selector) => document.querySelector(selector)
 const demo = $('#demo')
@@ -32,9 +32,7 @@ function renderOrder(initialFilter = 'all') {
   const stage = Math.min(scenario, 2)
   const paid = scenario === 3
   positions = translateItems(forScenario(order.items, scenario), lang)
-  const priced = positions.filter(hasOffer)
-  const count = priced.length
-  const amount = amountKopecks(priced)
+  const { quoted: count, kopecks: amount } = selectionTotals(positions)
   const missing = positions.find((item) => !hasOffer(item))?.clientName
   const pdf = new URL(order.invoice.filename, import.meta.url).href
   $('#total').innerHTML = stage
@@ -106,6 +104,17 @@ function row(item) {
   </tr>`
 }
 
+function updateSheet(count, totals) {
+  $('#print-sheet').disabled = count === 0
+  $('#sheet-order').textContent = text.request + order.number
+  $('#sheet-stage').textContent = demo.selectedOptions[0].textContent
+  $('#sheet-items').textContent = count + (en ? ' of ' : ' из ') + order.items.length
+  $('#sheet-quoted').textContent = totals.quoted
+  $('#sheet-unquoted').textContent = totals.unquoted
+  $('#sheet-sum').textContent = totals.kopecks === null ? '—' : money(totals.kopecks)
+  $('#sheet-empty').hidden = count !== 0
+}
+
 function renderRows() {
   language.href = linkForView(alternate, demo.selectedIndex, filter)
   const query = search.value.trim()
@@ -117,8 +126,10 @@ function renderRows() {
     )
   $('tbody').innerHTML = items.map(row).join('')
   $('#results').hidden = filter === 'all' && !query
-  const subtotal = items.some(hasOffer)
-    ? ' · ' + text.subtotal + ' ' + money(amountKopecks(items))
+  const totals = selectionTotals(items)
+  updateSheet(items.length, totals)
+  const subtotal = totals.kopecks !== null
+    ? ' · ' + text.subtotal + ' ' + money(totals.kopecks)
     : ' · ' + text.noSubtotal
   $('#feedback').textContent = items.length
     ? text.shown(items.length, order.items.length) + subtotal
@@ -219,6 +230,7 @@ async function start() {
     reset()
     $('[data-key=all]').focus()
   }
+  $('#print-sheet').onclick = () => window.print()
   $('#share').onclick = openShare
   window.addEventListener('hashchange', restoreView)
   restoreView()

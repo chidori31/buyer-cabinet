@@ -364,6 +364,9 @@ aside small {
   text-align: center;
   margin-top: 8px;
 }
+.paper-only {
+  display: none;
+}
 .tools {
   margin: 40px 0 16px;
   gap: 32px;
@@ -397,7 +400,8 @@ aside small {
   gap: 12px;
   min-width: 0;
 }
-#export {
+#export,
+#print-sheet {
   height: 40px;
   border: 1px solid #bdbeb7;
   border-radius: 6px;
@@ -410,11 +414,23 @@ aside small {
   width: 16px;
   margin-right: 3px;
 }
-#export:hover:enabled {
+#print-sheet {
+  justify-content: center;
+  padding: 0 10px;
+  gap: 6px;
+}
+@media (max-width: 1330px) {
+  #print-sheet span {
+    display: none;
+  }
+}
+#export:hover:enabled,
+#print-sheet:hover:enabled {
   border-color: var(--ink);
   background: var(--paper);
 }
-#export:disabled {
+#export:disabled,
+#print-sheet:disabled {
   color: var(--muted);
   cursor: default;
   background: var(--paper);
@@ -431,7 +447,7 @@ aside small {
 }
 input {
   padding-left: 40px;
-  width: 244px;
+  width: min(244px, 100%);
 }
 input::placeholder {
   color: var(--muted);
@@ -578,7 +594,7 @@ dl {
 dd {
   overflow-wrap: anywhere;
 }
-@media (min-width: 1001px) and (max-width: 1190px) {
+@media screen and (min-width: 1001px) and (max-width: 1190px) {
   .tools {
     gap: 18px;
   }
@@ -605,7 +621,7 @@ dd {
     padding-left: 12px;
   }
 }
-@media (max-width: 1000px) {
+@media screen and (max-width: 1000px) {
   #summary {
     grid-template-columns: 1fr;
   }
@@ -672,7 +688,7 @@ dd {
     font-weight: 400;
   }
 }
-@media (max-width: 700px) {
+@media screen and (max-width: 700px) {
   .bar {
     gap: 12px;
     height: 60px;
@@ -799,7 +815,7 @@ dd {
     font-size: 16px;
   }
 }
-@media (max-width: 435px) {
+@media screen and (max-width: 435px) {
   #company span {
     display: none;
   }
@@ -807,7 +823,7 @@ dd {
     grid-row: 1 / 3;
   }
 }
-@media (max-width: 370px) {
+@media screen and (max-width: 370px) {
   .search svg {
     display: none;
   }
@@ -826,5 +842,145 @@ dd {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none;
+  }
+}
+
+/* Native print uses the rows already on screen. Keep the invoice and payer
+   dialog out of this view, including when printing with a dialog open. */
+@media print {
+  @page {
+    margin: 12mm 13mm;
+  }
+  body {
+    line-height: 1.32;
+    font-size: 10pt;
+    color: #191c18;
+  }
+  .wrap {
+    width: 100%;
+  }
+  header, .title, nav, dialog, dialog[open], .tools, #results, footer,
+  body:has(#goods:not([hidden])) #summary {
+    display: none !important;
+  }
+  dialog::backdrop {
+    display: none;
+  }
+  .paper-only {
+    display: block;
+  }
+  .sheet-heading, .sheet-title, .sheet-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-heading {
+    border-bottom: 1.6pt solid;
+    padding-bottom: 9pt;
+  }
+  .sheet-heading strong {
+    font-size: 15pt;
+    letter-spacing: -0.5pt;
+  }
+  .sheet-heading i {
+    display: inline-block;
+    height: 11pt;
+    margin-right: 7pt;
+    border-left: 9pt double var(--accent);
+    transform: skew(-25deg);
+  }
+  .sheet-heading span, .sheet-stats, .sheet-note {
+    font-size: 9pt;
+    color: #52544d;
+  }
+  .sheet-title {
+    margin: 13pt 0;
+  }
+  .sheet-title h2 {
+    font-size: 22pt;
+    margin: 0;
+  }
+  .sheet-title div {
+    text-align: right;
+  }
+  .sheet-title b {
+    display: block;
+    font-size: 11pt;
+    margin-bottom: 3pt;
+  }
+  .sheet-stats {
+    border-block: 0.8pt solid;
+    padding: 8pt 0;
+    margin-bottom: 9pt;
+  }
+  .sheet-stats div:last-child {
+    text-align: right;
+  }
+  .sheet-stats strong {
+    display: block;
+    margin-top: 3pt;
+    color: #191c18;
+    font-size: 14pt;
+    font-weight: 600;
+  }
+  .sheet-note {
+    max-width: none;
+    margin: 12pt 0 0;
+    break-inside: avoid;
+  }
+  table {
+    table-layout: fixed;
+    font-size: 9pt;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  tr :is(th, td):nth-child(n) {
+    padding: 5.2pt 3pt;
+    width: 11%;
+    font-variant-numeric: tabular-nums;
+    border-bottom: 0.6pt solid #bcbbb5;
+    overflow-wrap: anywhere;
+  }
+  tr th:nth-child(n) {
+    padding-block: 6pt;
+    font-size: 8pt;
+    font-weight: 600;
+    white-space: normal;
+    background: none;
+    color: #3a3b37;
+  }
+  tr :is(th, td):first-child {
+    width: 26%;
+    padding-left: 0;
+  }
+  tr :is(th, td):nth-child(2) {
+    width: 28%;
+  }
+  tr :is(th, td):nth-child(3) {
+    width: 9%;
+  }
+  tr :is(th, td):last-child {
+    width: 15%;
+    padding-left: 8pt;
+    padding-right: 0;
+  }
+  td small {
+    font-size: 8pt;
+    margin-top: 2pt;
+    color: #52544d;
+  }
+  .product {
+    gap: 5pt;
+  }
+  svg.part:not(.logo svg) {
+    width: 21pt;
+    height: 21pt;
+  }
+  .pending {
+    color: #793212;
   }
 }

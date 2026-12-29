@@ -20,8 +20,8 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="style.css?v=lang1" />
-    <script type="module" src="app.js?v=dialogs"></script>
+    <link rel="stylesheet" href="style.css?v=sheet1" />
+    <script type="module" src="app.js?v=sheet1"></script>
   </head>
   <body>
     <header>
@@ -71,6 +71,23 @@
       </div>
       <div id="summary" aria-live="polite">Загружаем заявку…</div>
       <section id="goods" hidden>
+        <div class="paper-only">
+          <div class="sheet-heading">
+            <strong><i aria-hidden="true"></i>Сечение</strong>
+            <span>Учебная заявка · Все данные вымышлены</span>
+          </div>
+          <div class="sheet-title">
+            <h2>Сверка позиций</h2>
+            <div><b id="sheet-order"></b><span id="sheet-stage"></span></div>
+          </div>
+          <div class="sheet-stats">
+            <div>Показано<strong id="sheet-items"></strong></div>
+            <div>С ценой<strong id="sheet-quoted"></strong></div>
+            <div>Без цены<strong id="sheet-unquoted"></strong></div>
+            <div>Сумма по подобранным<strong id="sheet-sum"></strong></div>
+          </div>
+          <p id="sheet-empty" hidden>Нет подходящих позиций.</p>
+        </div>
         <div class="tools">
           <h2>Состав заявки</h2>
           <div id="filters" role="group" aria-label="Фильтр позиций"></div>
@@ -82,7 +99,7 @@
               </svg>
               <input
                 type="search"
-                placeholder="Название или артикул"
+                placeholder="Товар или код"
                 aria-label="Поиск по названию или артикулу"
               />
             </label>
@@ -91,6 +108,14 @@
                 <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
               </svg>
               <span>Скачать</span> CSV
+            </button>
+            <button type="button" id="print-sheet" disabled
+              aria-label="Печать видимых позиций"
+              title="Печать видимых позиций">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/>
+              </svg>
+              <span>Печать</span>
             </button>
           </div>
         </div>
@@ -111,6 +136,7 @@
           </thead>
           <tbody></tbody>
         </table>
+        <p class="paper-only sheet-note">В сумму входят только строки с ценой на этом листе. Прочерк означает отсутствие данных. Не для оплаты.</p>
         <footer>
           <span id="shown" aria-live="polite"></span>
           <div id="total"></div>

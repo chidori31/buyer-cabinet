@@ -22,6 +22,16 @@ export function amountKopecks(items) {
   )
 }
 
+// A quoted item can cost zero. Keep that separate from a view with no prices.
+export function selectionTotals(items) {
+  const quoted = items.filter(hasOffer).length
+  return {
+    quoted,
+    unquoted: items.length - quoted,
+    kopecks: quoted ? amountKopecks(items) : null,
+  }
+}
+
 export const statusLabel = {
   matched: 'Подобрана',
   pending: 'Ждёт подбора',
