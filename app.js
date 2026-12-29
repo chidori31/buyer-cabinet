@@ -1,4 +1,11 @@
 import { drawing } from './parts.js'
+import {
+  amountKopecks,
+  forScenario,
+  hasOffer,
+  selectItems,
+  statusLabel,
+} from './selection.js?v=1'
 
 const $ = (selector) => document.querySelector(selector)
 const demo = $('#demo')
@@ -7,6 +14,7 @@ const rub = new Intl.NumberFormat('ru-RU', { minimumIntegerDigits: 1 })
 const money = (amount) => rub.format(amount / 100) + ' ₽'
 const stages = ['Заявка принята', 'Подбор товаров', 'Предложение готово']
 let order
+let positions
 let filter = 'all'
 
 // The final two scenarios have the same offer. Only payment changes.
@@ -14,10 +22,11 @@ function renderOrder() {
   const scenario = demo.selectedIndex
   const stage = Math.min(scenario, 2)
   const paid = scenario === 3
-  const priced = order.items.filter(matched)
+  positions = forScenario(order.items, scenario)
+  const priced = positions.filter(hasOffer)
   const count = priced.length
-  const amount = priced.reduce((sum, item) => sum + item.lineTotalKopecks, 0)
-  const missing = order.items.find((item) => !matched(item))?.clientName
+  const amount = amountKopecks(priced)
+  const missing = positions.find((item) => !hasOffer(item))?.clientName
   $('#total').innerHTML = stage
     ? `Итого по счёту за ${count} позиций <strong>${money(amount)}</strong>
        <a download href="./${order.invoice.filename}">${paid ? 'Скачать исходный счёт (PDF)' : 'Скачать счёт (PDF)'}</a>`
@@ -85,13 +94,9 @@ function renderOrder() {
   reset()
 }
 
-function matched(item) {
-  return demo.selectedIndex > 0 && item.status === 'matched'
-}
-
 function row(item) {
-  const ready = matched(item)
-  const pending = demo.selectedIndex >= 2 ? 'Нет в наличии' : 'Ждёт подбора'
+  const ready = hasOffer(item)
+  const pending = statusLabel[item.status]
   return `<tr>
     <td><div class="product">${drawing(item.id)}<span>${item.clientName}</span></div></td>
     <td>${
@@ -107,16 +112,8 @@ function row(item) {
 }
 
 function renderRows() {
-  const query = search.value.trim().toLowerCase()
-  const items = order.items.filter((item) => {
-    const status = matched(item) ? 'matched' : 'pending'
-    const fields = [item.clientName]
-    if (matched(item)) fields.push(item.supplierName, item.supplierSku)
-    return (
-      (filter === 'all' || filter === status) &&
-      fields.join(' ').toLowerCase().includes(query)
-    )
-  })
+  const query = search.value.trim()
+  const items = selectItems(positions, filter, query)
   document
     .querySelectorAll('[data-key]')
     .forEach((button) =>
@@ -124,8 +121,11 @@ function renderRows() {
     )
   $('tbody').innerHTML = items.map(row).join('')
   $('#results').hidden = filter === 'all' && !query
+  const subtotal = items.some(hasOffer)
+    ? ' · Сумма по подобранным ' + money(amountKopecks(items))
+    : ' · Нет позиций с ценой'
   $('#feedback').textContent = items.length
-    ? `Показано ${items.length} из ${order.items.length}`
+    ? `Показано ${items.length} из ${order.items.length}${subtotal}`
     : 'Нет подходящих позиций.'
   $('table').hidden = !items.length
   $('footer').hidden = !$('#results').hidden
@@ -146,7 +146,6 @@ async function start() {
   document.title = $('h1').textContent + ' · Сечение'
   const { name, inn, kpp, address, email } = order.payer
   $('#company span').textContent = name
-  $('#company').setAttribute('aria-label', name + ', реквизиты плательщика')
   $('dl').innerHTML = Object.entries({
     Покупатель: name,
     ИНН: inn,
