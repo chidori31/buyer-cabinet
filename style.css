@@ -307,13 +307,44 @@ aside small {
 #filters span {
   font-size: 12px;
 }
-.search {
+.table-actions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+#export {
+  height: 40px;
+  border: 1px solid #bdbeb7;
+  border-radius: 6px;
+  font-weight: 500;
+  gap: 4px;
+  padding: 0 12px;
+  flex: none;
+}
+#export svg {
+  width: 16px;
+  margin-right: 3px;
+}
+#export:hover:enabled {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+#export:disabled {
+  color: var(--muted);
+  cursor: default;
+  background: var(--paper);
+  border-color: var(--line);
+}
+.search {
+  min-width: 0;
   position: relative;
 }
 .search svg {
   position: absolute;
   left: 12px;
+  pointer-events: none;
 }
 input {
   padding-left: 40px;
@@ -465,6 +496,12 @@ dd {
   overflow-wrap: anywhere;
 }
 @media (min-width: 1001px) and (max-width: 1190px) {
+  .tools {
+    gap: 18px;
+  }
+  #export span {
+    display: none;
+  }
   .progress {
     padding: 24px;
   }
@@ -639,9 +676,19 @@ dd {
   aside small {
     margin-top: 8px;
   }
+  .table-actions,
   .search,
   input {
     width: 100%;
+  }
+  .table-actions {
+    gap: 8px;
+  }
+  #export span {
+    display: none;
+  }
+  #export {
+    padding: 0 10px;
   }
   .tools {
     margin: 28px 0 0;
@@ -663,6 +710,14 @@ dd {
   input,
   select {
     font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .search svg {
+    display: none;
+  }
+  .search input {
+    padding-left: 10px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -1,4 +1,5 @@
 import { drawing } from './parts.js'
+import { positionsCsv } from './csv.js?v=1'
 import {
   amountKopecks,
   forScenario,
@@ -128,6 +129,20 @@ function renderRows() {
     ? `Показано ${items.length} из ${order.items.length}${subtotal}`
     : 'Нет подходящих позиций.'
   $('table').hidden = !items.length
+  const download = $('#export')
+  download.disabled = !items.length
+  download.title = items.length
+    ? 'Скачать видимые позиции в CSV · ' + items.length
+    : 'Нет позиций для выгрузки'
+  download.onclick = () => {
+    const blob = new Blob([positionsCsv(items)], { type: 'text/csv;charset=utf-8' })
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = `order-${order.number}-${items.length}.csv`
+    link.click()
+    // Let the browser start reading the URL before releasing it.
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+  }
   $('footer').hidden = !$('#results').hidden
   $('#shown').textContent = 'Всего позиций · ' + order.items.length
 }

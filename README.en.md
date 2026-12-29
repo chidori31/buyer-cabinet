@@ -1,0 +1,19 @@
+# Buyer cabinet
+
+[Open the demo](https://chidori31.github.io/buyer-cabinet/) · [По-русски](README.md)
+
+A buyer asks for ten plumbing parts. Nine are priced and one is pending. Compare the buyer’s wording with the supplier’s offer, filter the list and export just the visible rows. All data is fictional. The Russian sample invoice is for demonstration only.
+
+![Filtered order with one priced fitting and one pending fitting](docs/selection.png)
+
+## Try it
+
+1. Search for `тройник`. Two fittings match. One costs ₽5,880 in total. The other has no confirmed price. The sample invoice still totals ₽131,786.
+2. Select **Скачать CSV**. The download contains the two visible rows. Unknown prices are blank and payer details are excluded. Use UTF-8, semicolons and a decimal comma when importing.
+3. Switch **Сценарий демо** to the first option. This resets the view to the moment the order was received. Supplier names, prices and codes are absent from the table, search and export. The final two scenarios show the same offer before and after payment.
+
+The four scenarios share one public fixture. They illustrate UI states only. Use synthetic data when hosting this demo.
+
+## Run locally
+
+Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/). The app uses native JavaScript modules, local fonts and plain CSS. Run `node --test` with Node.js 22+ for the filtering, calculation and CSV tests. No package installation is required.
