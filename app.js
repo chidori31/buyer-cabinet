@@ -154,7 +154,14 @@ function restoreView() {
   renderOrder(view.filter)
 }
 
-function openShare() {
+function openDialog(dialog, trigger) {
+  // WebKit can leave focus on the page after a pointer click. Give the
+  // native dialog a return target before it remembers the active element.
+  trigger.focus({ preventScroll: true })
+  dialog.showModal()
+}
+
+function openShare(event) {
   const dialog = $('#share-dialog')
   const link = $('#example-link')
   const message = $('#copy-result')
@@ -176,7 +183,7 @@ function openShare() {
       message.textContent = text.manual
     }
   }
-  dialog.showModal()
+  openDialog(dialog, event.currentTarget)
 }
 
 async function start() {
@@ -198,7 +205,8 @@ async function start() {
     if (i === 0 || i === 3) entry.lang = 'ru'
     details.append(term, entry)
   }
-  $('#company').onclick = () => $('dialog[aria-labelledby=payer]').showModal()
+  $('#company').onclick = (event) =>
+    openDialog($('dialog[aria-labelledby=payer]'), event.currentTarget)
   $('#filters').onclick = (event) => {
     const button = event.target.closest('button')
     if (!button) return

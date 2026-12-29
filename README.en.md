@@ -23,3 +23,5 @@ The four scenarios share one public fixture. They illustrate UI states only. Use
 ## Run locally
 
 Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/en/). The app uses native JavaScript modules, local fonts and plain CSS. Run `node --test` with Node.js 22+ for the filtering, calculation, CSV, language and share link tests. No package installation is required.
+
+To check where focus lands after closing the payer and share dialogs, keep the local server running on port 8000. Import `checkDialogs` from [checks/dialogs.mjs](checks/dialogs.mjs) and call `await checkDialogs(page)` with a Playwright Page. It tests pointer and keyboard input in both languages at two screen widths. Include WebKit to catch focus loss after a pointer click.
