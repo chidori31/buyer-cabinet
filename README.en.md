@@ -1,23 +1,25 @@
 # Buyer cabinet
 
-[Open the demo](https://chidori31.github.io/buyer-cabinet/) · [По-русски](README.md)
+[Open the English demo](https://chidori31.github.io/buyer-cabinet/en/) · [По-русски](README.md)
 
 A buyer asks for ten plumbing parts. Nine are priced and one is pending. Compare the buyer’s wording with the supplier’s offer, filter the list and export just the visible rows. All data is fictional. The Russian sample invoice is for demonstration only.
 
-![Filtered order with one priced fitting and one pending fitting](docs/selection.png)
+![Filtered order with one priced fitting and one pending fitting](docs/selection-en.png)
 
 ## Try it
 
-1. Search for `тройник`. Two fittings match. One costs ₽5,880 in total. The other has no confirmed price. The sample invoice still totals ₽131,786.
-2. Select **Скачать CSV**. The download contains the two visible rows. Unknown prices are blank and payer details are excluded. Use UTF-8, semicolons and a decimal comma when importing.
-3. Switch **Сценарий демо** to the first option. This resets the view to the moment the order was received. Supplier names, prices and codes are absent from the table, search and export. The final two scenarios show the same offer before and after payment.
+1. Search for `tee`. Two fittings match. One costs ₽5,880 in total. The other has no confirmed price. The sample invoice still totals ₽131,786.
+2. Select **Download CSV**. The download contains the two visible rows. Unknown prices are blank and payer details are excluded. English exports use UTF-8, comma-separated columns and a decimal point. Russian exports use semicolons and a decimal comma.
+3. Switch **Demo scenario** to the first option. This resets the view to the moment the order was received. Supplier names, prices and codes are absent from the table, search and export. The final two scenarios show the same offer before and after payment.
 
-Compare the [pending item](https://chidori31.github.io/buyer-cabinet/#picking/pending) with [the same item after payment](https://chidori31.github.io/buyer-cabinet/#paid/pending). The supplier could not source it, so it remains outside the invoice.
+Compare the [pending item](https://chidori31.github.io/buyer-cabinet/en/#picking/pending) with [the same item after payment](https://chidori31.github.io/buyer-cabinet/en/#paid/pending). The supplier could not source it, so it remains outside the invoice.
 
 The chain icon beside the scenario picker opens a share link. Only the scenario and row filter are encoded. Searches, payer details and incoming URL parameters stay out of the link. Copy the selected address manually if the browser blocks clipboard access. Reloading restores the linked view.
+
+Select **RU** or **EN** to keep the current scenario and filter in the other language. This clears the search. Both views use the same amounts and SKU codes. The fictional buyer’s legal name, address and the original invoice PDF stay in Russian.
 
 The four scenarios share one public fixture. They illustrate UI states only. Use synthetic data when hosting this demo.
 
 ## Run locally
 
-Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/). The app uses native JavaScript modules, local fonts and plain CSS. Run `node --test` with Node.js 22+ for the filtering, calculation, CSV and share link tests. No package installation is required.
+Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/en/). The app uses native JavaScript modules, local fonts and plain CSS. Run `node --test` with Node.js 22+ for the filtering, calculation, CSV, language and share link tests. No package installation is required.

@@ -1,5 +1,6 @@
 import { drawing } from './parts.js'
-import { positionsCsv } from './csv.js?v=1'
+import { positionsCsv } from './csv.js?v=2'
+import { copy, englishStatus, translateItems } from './language.js?v=1'
 import { linkForView, viewFromHash } from './share.js?v=1'
 import {
   amountKopecks,
@@ -12,9 +13,15 @@ import {
 const $ = (selector) => document.querySelector(selector)
 const demo = $('#demo')
 const search = $('input[type=search]')
-const rub = new Intl.NumberFormat('ru-RU', { minimumIntegerDigits: 1 })
-const money = (amount) => rub.format(amount / 100) + ' ₽'
-const stages = ['Заявка принята', 'Подбор товаров', 'Предложение готово']
+const lang = document.documentElement.lang
+const en = lang === 'en'
+const text = copy[lang]
+const status = en ? englishStatus : statusLabel
+const columns = [...document.querySelectorAll('thead th')].map((th) => th.textContent)
+const language = $('#language')
+const alternate = language.href
+const rub = new Intl.NumberFormat(en ? 'en-US' : 'ru-RU')
+const money = (amount) => en ? '₽' + rub.format(amount / 100) : rub.format(amount / 100) + ' ₽'
 let order
 let positions
 let filter = 'all'
@@ -24,35 +31,21 @@ function renderOrder(initialFilter = 'all') {
   const scenario = demo.selectedIndex
   const stage = Math.min(scenario, 2)
   const paid = scenario === 3
-  positions = forScenario(order.items, scenario)
+  positions = translateItems(forScenario(order.items, scenario), lang)
   const priced = positions.filter(hasOffer)
   const count = priced.length
   const amount = amountKopecks(priced)
   const missing = positions.find((item) => !hasOffer(item))?.clientName
+  const pdf = new URL(order.invoice.filename, import.meta.url).href
   $('#total').innerHTML = stage
-    ? `Итого по счёту за ${count} позиций <strong>${money(amount)}</strong>
-       <a download href="./${order.invoice.filename}">${paid ? 'Скачать исходный счёт (PDF)' : 'Скачать счёт (PDF)'}</a>`
-    : 'Сумму рассчитаем после подбора'
-  const titles = [
-    'Получили вашу заявку',
-    'Подобрали ' + count + ' из ' + order.items.length + ' позиций',
-    `Предложение по ${count} позициям готово`,
-  ]
-  const notes = [
-    'Проверим наличие и цены у поставщиков. От вас пока ничего не требуется.',
-    'Уточняем наличие ещё одного товара. Если найдём его, обновим сумму и счёт. Пока ничего делать не нужно.',
-    paid
-      ? 'Готовим оплаченные товары к отгрузке. Сроки указаны у каждой позиции. От вас ничего не требуется.'
-      : 'Один товар недоступен. Проверьте остальные позиции перед оплатой. В демо платить не нужно.',
-  ]
-  const payment = paid
-    ? 'Оплачено'
-    : stage
-      ? 'Не оплачено'
-      : 'Счёт не выставлен'
+    ? `${text.summary(count)} <strong>${money(amount)}</strong>
+       <a download href="${pdf}">${text.invoiceFile(paid)}</a>`
+    : text.wait
+  const titles = text.titles(count, order.items.length)
+  const payment = text.payment[paid ? 2 : stage ? 1 : 0]
   $('#summary').innerHTML = `
     <section class="progress">
-      <ol>${stages
+      <ol>${text.stages
         .map(
           (
             name,
@@ -61,23 +54,23 @@ function renderOrder(initialFilter = 'all') {
         <span>${i < stage || stage === 2 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : i + 1}</span>${name}</li>`,
         )
         .join('')}</ol>
-      <h2>${titles[stage]}</h2><p>${notes[stage]}</p>
-      ${stage && missing ? `<button id="review">${stage === 1 ? 'Ждёт подбора' : 'Нет в наличии'} · ${missing} ↓</button>` : ''}
+      <h2>${titles[stage]}</h2><p>${text.notes[scenario]}</p>
+      ${stage && missing ? `<button id="review">${stage === 1 ? status.pending : status.unavailable} · ${missing} ↓</button>` : ''}
     </section>
     <aside>
-      <div class="line"><span>${stage ? 'Счёт № ' + order.invoice.number : 'Оплата'}</span><b>${payment}</b></div>
+      <div class="line"><span>${stage ? text.invoiceNumber + order.invoice.number : text.paymentLabel}</span><b>${payment}</b></div>
       ${
         stage
-          ? `<strong>${money(amount)} <span>за ${count} позиций</span></strong>
-        <a download href="./${order.invoice.filename}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Скачать счёт <span>PDF</span></a>
-        <small>${paid ? 'В учебном PDF указан статус на дату выставления. Повторно платить не нужно.' : 'Учебный счёт. Не для оплаты.'}</small>`
-          : '<p>Здесь появится PDF, когда поставщики подтвердят цены.</p>'
+          ? `<strong>${money(amount)} <span>${text.count(count)}</span></strong>
+        <a download href="${pdf}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>${text.invoice} <span>${text.format}</span></a>
+        <small>${text.notices[Number(paid)]}</small>`
+          : `<p>${text.noInvoice}</p>`
       }
     </aside>`
   const labels = {
-    all: 'Все',
-    matched: 'Подобраны',
-    pending: stage === 2 ? 'Нет в наличии' : 'Ждут подбора',
+    all: text.filters.all,
+    matched: text.filters.matched,
+    pending: stage === 2 ? text.filters.unavailable : text.filters.pending,
   }
   $('#filters').innerHTML = Object.entries(labels)
     .map(
@@ -98,22 +91,23 @@ function renderOrder(initialFilter = 'all') {
 
 function row(item) {
   const ready = hasOffer(item)
-  const pending = statusLabel[item.status]
+  const pending = status[item.status]
   return `<tr>
     <td><div class="product">${drawing(item.id)}<span>${item.clientName}</span></div></td>
     <td>${
       ready
-        ? `<span class="mobile">Предложение поставщика</span>${item.supplierName}<small>${item.supplierSku}</small>`
-        : `<b class="pending">${pending}</b><small>${demo.selectedIndex ? 'В сумму не входит' : 'Цена ещё не известна'}</small>`
+        ? `<span class="mobile">${columns[1]}</span>${item.supplierName}<small>${item.supplierSku}</small>`
+        : `<b class="pending">${pending}</b><small>${demo.selectedIndex ? text.excluded : text.noPrice}</small>`
     }</td>
-    <td><span class="mobile">Кол-во</span>${item.quantity} ${item.unit}</td>
-    <td><span class="mobile">Цена за ед.</span>${ready ? money(item.unitPriceKopecks) : '—'}</td>
-    <td><span class="mobile">Сумма</span>${ready ? money(item.lineTotalKopecks) : '—'}</td>
-    <td><span class="mobile">Отгрузка после оплаты</span>${ready && item.shippingEta ? item.shippingEta.replace(' после оплаты', '').replace('-', '–') : '—'}</td>
+    <td><span class="mobile">${columns[2]}</span>${item.quantity} ${item.unit}</td>
+    <td><span class="mobile">${columns[3]}</span>${ready ? money(item.unitPriceKopecks) : '—'}</td>
+    <td><span class="mobile">${columns[4]}</span>${ready ? money(item.lineTotalKopecks) : '—'}</td>
+    <td><span class="mobile">${columns[5]}</span>${ready && item.shippingEta ? item.shippingEta.replace(text.etaSuffix, '').replace('-', '–') : '—'}</td>
   </tr>`
 }
 
 function renderRows() {
+  language.href = linkForView(alternate, demo.selectedIndex, filter)
   const query = search.value.trim()
   const items = selectItems(positions, filter, query)
   document
@@ -124,19 +118,19 @@ function renderRows() {
   $('tbody').innerHTML = items.map(row).join('')
   $('#results').hidden = filter === 'all' && !query
   const subtotal = items.some(hasOffer)
-    ? ' · Сумма по подобранным ' + money(amountKopecks(items))
-    : ' · Нет позиций с ценой'
+    ? ' · ' + text.subtotal + ' ' + money(amountKopecks(items))
+    : ' · ' + text.noSubtotal
   $('#feedback').textContent = items.length
-    ? `Показано ${items.length} из ${order.items.length}${subtotal}`
-    : 'Нет подходящих позиций.'
+    ? text.shown(items.length, order.items.length) + subtotal
+    : text.empty
   $('table').hidden = !items.length
   const download = $('#export')
   download.disabled = !items.length
   download.title = items.length
-    ? 'Скачать видимые позиции в CSV · ' + items.length
-    : 'Нет позиций для выгрузки'
+    ? text.save + ' · ' + items.length
+    : text.noRows
   download.onclick = () => {
-    const blob = new Blob([positionsCsv(items)], { type: 'text/csv;charset=utf-8' })
+    const blob = new Blob([positionsCsv(items, lang)], { type: 'text/csv;charset=utf-8' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = `order-${order.number}-${items.length}.csv`
@@ -145,7 +139,7 @@ function renderRows() {
     setTimeout(() => URL.revokeObjectURL(link.href), 30000)
   }
   $('footer').hidden = !$('#results').hidden
-  $('#shown').textContent = 'Всего позиций · ' + order.items.length
+  $('#shown').textContent = text.total + ' · ' + order.items.length
 }
 
 function reset(initialFilter = 'all') {
@@ -172,36 +166,38 @@ function openShare() {
   $('#copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(link.href)
-      message.textContent = 'Ссылка скопирована'
+      message.textContent = text.copied
     } catch {
       const range = document.createRange()
       range.selectNodeContents(link)
       const selection = window.getSelection()
       selection.removeAllRanges()
       selection.addRange(range)
-      message.textContent = 'Скопируйте выделенную ссылку вручную.'
+      message.textContent = text.manual
     }
   }
   dialog.showModal()
 }
 
 async function start() {
-  const response = await fetch('./order.json')
+  const response = await fetch(new URL('./order.json', import.meta.url))
   if (!response.ok) throw Error(response.status)
   order = await response.json()
-  $('h1').textContent = 'Заявка № ' + order.number
-  document.title = $('h1').textContent + ' · Сечение'
+  $('h1').textContent = text.request + order.number
+  document.title = $('h1').textContent + ' · ' + text.brand
   const { name, inn, kpp, address, email } = order.payer
+  // Preserve the invoice's fictional legal name and address in both views.
   $('#company span').textContent = name
-  $('dl').innerHTML = Object.entries({
-    Покупатель: name,
-    ИНН: inn,
-    КПП: kpp,
-    Адрес: address,
-    Почта: email,
-  })
-    .map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`)
-    .join('')
+  $('#company span').lang = 'ru'
+  const details = $('dl')
+  for (const [i, value] of [name, inn, kpp, address, email].entries()) {
+    const term = document.createElement('dt')
+    term.textContent = text.company[i]
+    const entry = document.createElement('dd')
+    entry.textContent = value
+    if (i === 0 || i === 3) entry.lang = 'ru'
+    details.append(term, entry)
+  }
   $('#company').onclick = () => $('dialog[aria-labelledby=payer]').showModal()
   $('#filters').onclick = (event) => {
     const button = event.target.closest('button')
@@ -224,5 +220,5 @@ async function start() {
 start().catch((error) => {
   console.error(error)
   $('#summary').innerHTML =
-    '<p>Не удалось загрузить заявку. <a href="./">Повторить</a></p>'
+    `<p>${text.loadError} <a href="./">${text.retry}</a></p>`
 })

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Request #853933 · Sechenie</title>
+    <meta name="description" content="Compare a ten-item order with a nine-item quote. Track availability, check prices and export the filtered rows as CSV." />
+    <link rel="canonical" href="https://chidori31.github.io/buyer-cabinet/en/" />
+    <link rel="alternate" hreflang="ru" href="https://chidori31.github.io/buyer-cabinet/" />
+    <link rel="alternate" hreflang="en" href="https://chidori31.github.io/buyer-cabinet/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://chidori31.github.io/buyer-cabinet/" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://chidori31.github.io/buyer-cabinet/en/" />
+    <meta property="og:title" content="Sechenie · Buyer cabinet" />
+    <meta property="og:description" content="Why does the invoice list nine items when the buyer requested ten? Explore four order scenarios, search the items and export a CSV." />
+    <meta property="og:image" content="https://chidori31.github.io/buyer-cabinet/docs/preview-en.png" />
+    <meta property="og:image:alt" content="Ten items requested. Nine quoted for a total of ₽131,786 in a sample invoice." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../style.css?v=lang1" />
+    <script type="module" src="../app.js?v=lang1"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <strong class="logo"
+          ><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+            <path
+              fill="#ff572c"
+              fill-rule="evenodd"
+              d="M1 8 15 0h19L20 8zm0 3h19l14-8v7l-14 8H1zm0 10h19l14-8v7l-14 8H1z"
+            /></svg
+          >Sechenie</strong
+        >
+        <span class="subtitle">Buyer cabinet</span>
+        <button id="company" disabled aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 21h18M5 21V3h10v18m0-12h5v12M9 7h2m-2 4h2m-2 4h2m-2 4h2"
+            /></svg
+          ><span>Buyer</span><small>Billing details</small
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <a id="language" lang="ru" hreflang="ru" href="../" aria-label="RU · Русский" title="Русский">RU</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title">
+        <h1>Request</h1>
+        <div class="demo-tools">
+          <label>Demo scenario
+            <select id="demo" disabled aria-label="Demo scenario">
+              <option>Request received</option>
+              <option selected>Sourcing</option>
+              <option>Quote ready</option>
+              <option>Payment received</option>
+            </select>
+          </label>
+          <button type="button" id="share" aria-label="Share this scenario"
+            title="Share this scenario" aria-haspopup="dialog" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7.1L11.8 5m2.2 6a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7.1l1.7-1.6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="summary" aria-live="polite">Loading request…</div>
+      <section id="goods" hidden>
+        <div class="tools">
+          <h2>Order items</h2>
+          <div id="filters" role="group" aria-label="Filter items"></div>
+          <div class="table-actions">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+              <input
+                type="search"
+                placeholder="Name or SKU"
+                aria-label="Search by name or SKU"
+              />
+            </label>
+            <button type="button" id="export" aria-label="Download CSV for visible items" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+              </svg>
+              <span>Download</span> CSV
+            </button>
+          </div>
+        </div>
+        <div id="results" hidden>
+          <span id="feedback" aria-live="polite"></span>
+          <button id="reset">Show all items</button>
+        </div>
+        <table aria-label="Order items">
+          <thead>
+            <tr>
+              <th>Requested item</th>
+              <th>Supplier offer</th>
+              <th>Qty</th>
+              <th>Unit price</th>
+              <th>Total</th>
+              <th>Ships after payment</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <footer>
+          <span id="shown" aria-live="polite"></span>
+          <div id="total"></div>
+        </footer>
+      </section>
+    </main>
+    <nav class="demo-info wrap" aria-label="About the demo">
+      <span>Sample order · All data is fictional</span>
+      <a href="https://github.com/chidori31/buyer-cabinet">Code on GitHub</a>
+      <a href="https://chidori31.github.io/chidori31/">More projects</a>
+    </nav>
+    <dialog id="share-dialog" aria-labelledby="share-title" aria-describedby="share-choice share-privacy">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14m0-14L5 19" />
+          </svg>
+        </button>
+      </form>
+      <h2 id="share-title">Share a scenario</h2>
+      <p id="share-choice"></p>
+      <p id="share-privacy">The link includes the scenario and filter. Your search stays on this device.</p>
+      <a id="example-link" target="_blank" rel="noopener noreferrer"></a>
+      <button id="copy" type="button">Copy link</button>
+      <span id="copy-result" role="status"></span>
+    </dialog>
+    <dialog aria-labelledby="payer">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14m0-14L5 19" />
+          </svg>
+        </button>
+      </form>
+      <h2 id="payer">Billing details</h2>
+      <dl></dl>
+      <small>Fictional details for demonstration only. Do not send payments.</small>
+    </dialog>
+  </body>
+</html>
